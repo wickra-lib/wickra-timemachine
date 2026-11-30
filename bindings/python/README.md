@@ -78,6 +78,7 @@ repository and the documentation site:
 
 - **Repository:** <https://github.com/wickra-lib/wickra-timemachine>
 - **Docs** (guides, spec reference, cookbook): <https://timemachine.wickra.org>
+- **Python API page:** <https://timemachine.wickra.org/api/python>
 - **Runnable example:** [`examples/python/`](https://github.com/wickra-lib/wickra-timemachine/tree/main/examples/python)
 
 - The main project: <https://github.com/wickra-lib/wickra-timemachine>

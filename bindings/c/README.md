@@ -169,6 +169,7 @@ repository and the documentation site:
 
 - **Repository:** <https://github.com/wickra-lib/wickra-timemachine>
 - **Docs** (guides, spec reference, cookbook): <https://timemachine.wickra.org>
+- **C and C++ API page:** <https://timemachine.wickra.org/api/c>
 - **Runnable example:** [`examples/c/`](https://github.com/wickra-lib/wickra-timemachine/tree/main/examples/c)
 
 - The main project: <https://github.com/wickra-lib/wickra-timemachine>

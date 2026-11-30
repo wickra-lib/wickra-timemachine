@@ -7,7 +7,7 @@ Description: R bindings for wickra-timemachine over its C ABI hub: a determinist
     re-fold reconstructs the byte-identical market microstructure snapshot at any
     recorded timestamp - the same protocol as the CLI and every other binding.
 License: MIT + file LICENSE | Apache License 2.0
-URL: https://github.com/wickra-lib/wickra-timemachine
+URL: https://timemachine.wickra.org, https://github.com/wickra-lib/wickra-timemachine
 BugReports: https://github.com/wickra-lib/wickra-timemachine/issues
 Depends: R (>= 4.1)
 Encoding: UTF-8

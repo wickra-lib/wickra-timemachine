@@ -82,6 +82,7 @@ repository and the documentation site:
 
 - **Repository:** <https://github.com/wickra-lib/wickra-timemachine>
 - **Docs** (guides, spec reference, cookbook): <https://timemachine.wickra.org>
+- **WebAssembly API page:** <https://timemachine.wickra.org/api/wasm>
 - **Runnable example:** [`examples/wasm/`](https://github.com/wickra-lib/wickra-timemachine/tree/main/examples/wasm)
 
 - The main project: <https://github.com/wickra-lib/wickra-timemachine>
