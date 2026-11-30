@@ -98,6 +98,7 @@ repository and the documentation site:
 
 - **Repository:** <https://github.com/wickra-lib/wickra-timemachine>
 - **Docs** (guides, spec reference, cookbook): <https://timemachine.wickra.org>
+- **Java API page:** <https://timemachine.wickra.org/api/java>
 - **Runnable example:** [`examples/java/`](https://github.com/wickra-lib/wickra-timemachine/tree/main/examples/java)
 
 - The main project: <https://github.com/wickra-lib/wickra-timemachine>

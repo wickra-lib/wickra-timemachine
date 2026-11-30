@@ -76,6 +76,7 @@ repository and the documentation site:
 
 - **Repository:** <https://github.com/wickra-lib/wickra-timemachine>
 - **Docs** (guides, spec reference, cookbook): <https://timemachine.wickra.org>
+- **C# API page:** <https://timemachine.wickra.org/api/csharp>
 - **Runnable example:** [`examples/csharp/`](https://github.com/wickra-lib/wickra-timemachine/tree/main/examples/csharp)
 
 Wickra Time Machine ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any

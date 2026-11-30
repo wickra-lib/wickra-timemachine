@@ -102,6 +102,7 @@ repository and the documentation site:
 
 - **Repository:** <https://github.com/wickra-lib/wickra-timemachine>
 - **Docs** (guides, spec reference, cookbook): <https://timemachine.wickra.org>
+- **R API page:** <https://timemachine.wickra.org/api/r>
 - **Runnable example:** [`examples/r/`](https://github.com/wickra-lib/wickra-timemachine/tree/main/examples/r)
 
 - The main project: <https://github.com/wickra-lib/wickra-timemachine>

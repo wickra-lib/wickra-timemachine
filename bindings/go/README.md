@@ -120,6 +120,7 @@ repository and the documentation site:
 
 - **Repository:** <https://github.com/wickra-lib/wickra-timemachine>
 - **Docs** (guides, spec reference, cookbook): <https://timemachine.wickra.org>
+- **Go API page:** <https://timemachine.wickra.org/api/go>
 - **Runnable example:** [`examples/go/`](https://github.com/wickra-lib/wickra-timemachine/tree/main/examples/go)
 
 - The main project: <https://github.com/wickra-lib/wickra-timemachine>
