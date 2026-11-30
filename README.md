@@ -41,6 +41,8 @@ state by replaying the events themselves — nothing is interpolated, and no
 stored state is ever handed back as the answer; the periodic re-fold anchors
 only bound how far a backward seek has to replay.
 
+**Site:** [timemachine.wickra.org](https://timemachine.wickra.org) — install per language, API pages, benchmarks · **Core docs:** [docs.wickra.org](https://docs.wickra.org) — the indicator catalogue the products share.
+
 Wickra Time Machine is one data-driven core, `wickra-timemachine-core`: point it at a
 recorded universe, `seek(t)`, and it re-folds every symbol's orderbook, tape and
 funding state deterministically to that instant. Because the engine is O(1) per

@@ -21,7 +21,7 @@
   "bugs": {
     "url": "https://github.com/wickra-lib/wickra-timemachine/issues"
   },
-  "homepage": "https://github.com/wickra-lib/wickra-timemachine",
+  "homepage": "https://timemachine.wickra.org",
   "files": [
     "index.js",
     "index.d.ts",

@@ -14,7 +14,7 @@
     <Authors>kingchenc</Authors>
     <Description>Reconstruct a recorded crypto market's microstructure state at any past moment for .NET over the Wickra C ABI: a deterministic re-fold yields a byte-identical MarketSnapshot across every language binding.</Description>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/wickra-lib/wickra-timemachine</PackageProjectUrl>
+    <PackageProjectUrl>https://timemachine.wickra.org</PackageProjectUrl>
     <RepositoryUrl>https://github.com/wickra-lib/wickra-timemachine</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>trading;market-data;microstructure;orderbook;replay;ffi;native</PackageTags>
