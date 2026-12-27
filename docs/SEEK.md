@@ -47,6 +47,17 @@ A seek that moves backward re-folds from the anchor. Either path produces the sa
 state: a `seek(t)` is byte-identical to the `play` frame that lands on `t` — the
 core determinism assertion, pinned by `tests/seek_eq_play.rs`.
 
+## Commands
+
+A binding reaches all of this through `command(json) -> json` on a `TimeMachine`, whose
+constructor takes the spec (`"{}"` for the defaults):
+
+- `load` with `data`, the feed as one JSONL string — sorts and keeps it; answers how many
+  records it took
+- `seek` with `ts`, also spelt `state_at` — a `MarketSnapshot`
+- `play` with `from`, `to` and `step` — a list of them
+- `version`
+
 ## Complexity
 
 Folding one event is O(1) — a book delta touches one level, a trade pushes one

@@ -1,8 +1,8 @@
 # Architecture
 
-Wickra Time Machine is a hybrid product: one data-driven Rust core,
-`wickra-timemachine-core`, wrapped by a reference CLI, ten language bindings, and a web
-scrubber frontend. Everything the Time Machine does is reachable through one
+Wickra Time Machine is one data-driven Rust core, `wickra-timemachine-core`, wrapped by
+a reference CLI and the language bindings; a web scrubber is planned
+([ROADMAP.md](ROADMAP.md)). Everything the Time Machine does is reachable through one
 seam — a handle plus a `command_json` string.
 
 ## Workspace
@@ -11,8 +11,7 @@ seam — a handle plus a `command_json` string.
 crates/timemachine-core    the library: recorded universe → seek(t) → re-folded snapshot
 crates/timemachine-cli     the wickra-timemachine CLI
 crates/timemachine-bench   criterion micro-benchmarks (snapshots/second)
-bindings/*                 ten language surfaces (added in the bindings phase)
-web/                       the timeline-scrubber frontend (core → WASM + Vue/Vite)
+bindings/*                 the language surfaces
 ```
 
 ## The re-fold core

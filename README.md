@@ -17,7 +17,7 @@
 [![R-universe](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-timemachine/r-universe.svg)](https://wickra-lib.r-universe.dev)
 [![License: MIT OR Apache-2.0](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-timemachine/license.svg)](#license)
 [![OpenSSF Scorecard](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-timemachine/scorecard.svg)](https://scorecard.dev/viewer/?uri=github.com/wickra-lib/wickra-timemachine)
-[![OpenSSF Best Practices](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-timemachine/best-practices.svg)](https://www.bestpractices.dev)
+[![OpenSSF Best Practices](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-timemachine/best-practices.svg)](https://www.bestpractices.dev/projects/18836)
 [![Build provenance](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-timemachine/provenance.svg)](https://github.com/wickra-lib/wickra-timemachine/attestations)
 [![Docs](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-timemachine/docs.svg)](https://timemachine.wickra.org)
 [![Verified across 10 languages](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-timemachine/verified.svg)](golden/)
@@ -28,15 +28,13 @@
 trades + funding, rewound to any moment, reconstructed in O(1) via deterministic
 re-fold.**
 
-> **▶ Live demos:** the backtester compiled to WebAssembly, an equity curve building bar by bar — **[backtest-live.wickra.org](https://backtest-live.wickra.org)**;
-> one StrategySpec side by side in Python, Rust, JS and Go — **[playground.wickra.org](https://playground.wickra.org)**;
-> all 515 indicators of the core over a real Binance feed — **[live.wickra.org](https://live.wickra.org)**. Zero backend, all of them.
+To seek in your own recording from your own language, start at
+**[timemachine.wickra.org](https://timemachine.wickra.org)**. Indicators that can be folded
+along are explained at [docs.wickra.org](https://docs.wickra.org/Indicators-Overview).
 
-**Part of the [Wickra ecosystem](#ecosystem):** the same data-driven core and ten-language binding surface also power [wickra-exchange](https://github.com/wickra-lib/wickra-exchange), [wickra-backtest](https://github.com/wickra-lib/wickra-backtest), [wickra-terminal](https://github.com/wickra-lib/wickra-terminal) and 20 more — see [the full list](https://github.com/wickra-lib).
-Machine folds recorded market feeds from
-[`wickra-exchange`](https://github.com/wickra-lib/wickra-exchange) through the
-[`wickra-backtest`](https://github.com/wickra-lib/wickra-backtest) replay
-engine, so seeking to any past timestamp reconstructs the exact microstructure
+Wickra Time Machine folds recorded market feeds in the event types of
+[`wickra-exchange`](https://github.com/wickra-lib/wickra-exchange), so seeking to any past
+timestamp reconstructs the exact microstructure
 state by replaying the events themselves — nothing is interpolated, and no
 stored state is ever handed back as the answer; the periodic re-fold anchors
 only bound how far a backward seek has to replay.
@@ -67,9 +65,8 @@ let snapshot = tm.seek(1_700_000_000)?;   // the whole market at that instant
 
 ## Status
 
-**0.2.3 — the current release.** The re-fold core, the reference CLI, the
-ten-language binding surface, the golden corpus and the full CI matrix are in
-place; 0.1.0 is the first published release, and the web scrubber front-end is a
+**0.2.4 — the current release.** Seeking and playing work in all ten languages and in the
+command line tool, `cargo install wickra-timemachine`. A web front-end to scrub with is a
 later phase.
 
 ## Documentation
@@ -84,7 +81,6 @@ later phase.
 - [BENCHMARKS.md](BENCHMARKS.md) — measured throughput and how to reproduce it.
 - [THREAT_MODEL.md](THREAT_MODEL.md) — the trust boundary and resource limits.
 - [golden/README.md](golden/README.md) — the blessed cross-language corpus.
-- Full documentation: [wickra.org](https://wickra.org).
 
 ## How it works
 
@@ -130,12 +126,28 @@ wickra-timemachine --dataset golden/data/mini --spec golden/specs/mini.json --se
 wickra-timemachine --dataset golden/data/mini --spec golden/specs/play.json --play 1700000000 1700000700 100 --format json
 ```
 
+The second command answers:
+
+```text
+== snapshot @ 1700000600 ==
+
+[AAA-USDT] last=100.3
+  ask          100.6 x 0.9
+  -- spread 0.3 --
+  bid          100.3 x 0.8
+  bid          100.1 x 1
+  bid            100 x 2
+  Sma(3) = 100.3
+  tape (newest 3):
+    buy 100.3 x 0.8
+    sell 100.2 x 1
+    buy 100.4 x 0.5
+```
+
 ## Use in any language
 
-The same handle + `command_json` + `version` surface ships for Rust, Python,
-Node.js, WASM, and — over a C ABI hub — C, C++, C#, Go, Java and R. Each binding
-passes the command string through verbatim, so the `MarketSnapshot` they return
-is identical.
+Load the recording as one string, one record a line, and ask for a moment. In Python, with
+`records` as a list of dicts:
 
 ```python
 import json
@@ -148,7 +160,12 @@ snap = json.loads(tm.command(json.dumps({"cmd": "seek", "ts": 1700000600})))
 print(snap["symbols"]["BTC-USDT"]["last"])
 ```
 
-See [`examples/`](examples/) for the same program in all ten languages.
+Each package has its own page with a recording of two trades to try:
+[Python](bindings/python/README.md), [Node.js](bindings/node/README.md),
+[WebAssembly](bindings/wasm/README.md), [Go](bindings/go/README.md),
+[C#](bindings/csharp/README.md), [Java](bindings/java/README.md),
+[R](bindings/r/README.md), [C and C++](bindings/c/README.md). The Rust library is
+`wickra-timemachine-core`.
 
 ## Project layout
 
@@ -175,8 +192,8 @@ cargo build --workspace --all-features                 # Rust core + CLI + C ABI
 R CMD INSTALL bindings/r                               # R
 ```
 
-The C-ABI consumers (C/C++, C#, Go, Java, R) need the C ABI library first —
-`cargo build --release -p wickra-timemachine-c` — on the loader path.
+Run `cargo build --release -p wickra-timemachine-c` before the C#, Go, Java and R lines, and
+let the loader find what it builds.
 
 ## Testing
 
@@ -186,21 +203,15 @@ cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo fmt --all --check
 ```
 
-Every binding replays the same golden seeks from [`golden/`](golden/) and must
-produce the identical bytes; that corpus is the cross-language contract, not a
-per-language approximation. `python scripts/check_binding_surface.py` asserts
-the ten surfaces stayed in step.
+The bindings seek and play through the recordings of [`golden/`](golden/), five specs of
+them, and compare every snapshot with the stored bytes. That none of them lacks a function
+another has is checked by `scripts/check_binding_surface.py`.
 
 ## Requirements
 
-- **Rust 1.87+** — the workspace MSRV; the Node binding needs **Rust 1.88**.
-- **Python 3.9+** — the Python binding.
-- **Node 22+** — the Node binding.
-- **Go 1.23+** — the Go binding.
-- **Java 22+** — the Java binding.
-- **R 4.1+** — the R package.
-- **.NET 8+** — the C# binding.
-- A **C11 / C++17** compiler with CMake for the C and C++ examples.
+Nothing below Python 3.9, Node.js 22, Go 1.23, Java 22, .NET 8 or R 4.1 will do for its
+binding. The C and C++ examples want a C11 / C++17 compiler and CMake, the workspace Rust
+1.87, and the Node.js binding, when built from source, Rust 1.88.
 
 The Time Machine depends on `wickra-core` for the indicator types,
 `wickra-exchange` for the event types and `wickra-backtest` for the name ->
@@ -208,44 +219,22 @@ indicator registry. All three come from crates.io.
 
 ## Benchmarks
 
-The headline figure is **snapshots per second** — the rate at which the Time
-Machine re-folds a multi-symbol universe to a target instant. See
-[BENCHMARKS.md](BENCHMARKS.md); reproduce with `cargo bench -p timemachine-bench`.
+A seek folds about six million events a second: 1.6 ms through 10 000 events, 182 ms through
+a million, a hundred symbols among them. The table is in [BENCHMARKS.md](BENCHMARKS.md);
+reproduce it with `cargo bench -p timemachine-bench`.
 
 ## Ecosystem
 
-Part of the [Wickra](https://github.com/wickra-lib/wickra) family — each one a
-data-driven core with a CLI and the same ten-language binding surface:
+A recording has to come from somewhere, and a moment is seldom the end of the story:
 
-- [**wickra**](https://github.com/wickra-lib/wickra) — main library (Rust core + Python / Node.js / WASM bindings + a C ABI for C / C++ / C# / Go / Java / R)
-- [**wickra-playground**](https://github.com/wickra-lib/wickra-playground) — a polyglot strategy playground: one StrategySpec live side by side in Python, Rust, JS and Go, entirely in the browser
-- [**wickra-exchange**](https://github.com/wickra-lib/wickra-exchange) — unified market-data + execution across ten crypto exchanges
-- [**wickra-backtest**](https://github.com/wickra-lib/wickra-backtest) — event-driven backtester over the Wickra core
-- [**wickra-terminal**](https://github.com/wickra-lib/wickra-terminal) — the trading terminal: a TUI and a browser renderer over the stack
-- [**wickra-xray**](https://github.com/wickra-lib/wickra-xray) — market-microstructure explorer: footprint, order-book heatmap, liquidation map, funding/OI divergence
-- [**wickra-radar**](https://github.com/wickra-lib/wickra-radar) — perp-universe alert radar: OI delta, funding flip, book imbalance, liquidation clusters, OI/price divergence
-- [**wickra-copilot**](https://github.com/wickra-lib/wickra-copilot) — local market copilot grounded in real order-book, liquidation and funding microstructure
-- [**wickra-shazam**](https://github.com/wickra-lib/wickra-shazam) — match an asset's current microstructure fingerprint against its entire history
-- [**wickra-benchmark**](https://github.com/wickra-lib/wickra-benchmark) — reproducible, golden-verified benchmark suite — recompute any (strategy, dataset, report) in ten languages and confirm it byte-for-byte
-- [**wickra-strategy-ci**](https://github.com/wickra-lib/wickra-strategy-ci) — Jest for trading strategies: golden-pin the report, catch regressions in CI, property-test against fuzzed data
-- [**wickra-verify**](https://github.com/wickra-lib/wickra-verify) — confirm or refute a claimed backtest report against its strategy and data, in ten languages
-- [**wickra-proof**](https://github.com/wickra-lib/wickra-proof) — Proof-of-Backtest: deterministic (spec, data) → report + blake3 hash, recomputable byte-for-byte in ten languages
-- [**wickra-zk**](https://github.com/wickra-lib/wickra-zk) — prove a backtest zero-knowledge — on-chain-verifiable performance without revealing the data or the strategy
-- [**wickra-impact**](https://github.com/wickra-lib/wickra-impact) — the backtester that knows you would have moved the market: agent-based fills on the real historical L2 order book
-- [**wickra-darwin**](https://github.com/wickra-lib/wickra-darwin) — evolutionary strategy search at hundreds of thousands of backtests per second, mutating and crossing JSON specs across the whole indicator registry
-- [**wickra-gym**](https://github.com/wickra-lib/wickra-gym) — a Gymnasium-compatible, microstructure-aware backtest environment with O(1) steps for deterministic RL rollouts
-- [**wickra-feature-store**](https://github.com/wickra-lib/wickra-feature-store) — OHLCV and microstructure streams into ML-ready feature matrices over 495 O(1) streaming indicators
-- [**wickra-genome**](https://github.com/wickra-lib/wickra-genome) — a vector database of the whole market: every asset a live vector over the indicator registry, for similarity search, clustering and anomaly detection
-- [**wickra-synth**](https://github.com/wickra-lib/wickra-synth) — deterministic synthetic market microstructure: OHLCV, order book, trades and funding from a single seed
-- [**wickra-compile**](https://github.com/wickra-lib/wickra-compile) — compile a strategy spec into a standalone deployable: a WASM module, a self-contained binary, or a `no_std` artifact
-- [**wickra-embed**](https://github.com/wickra-lib/wickra-embed) — allocation-free, `no_std` streaming indicators for bare-metal and HFT, byte-for-byte identical to the core
-- [**wickra-pico**](https://github.com/wickra-lib/wickra-pico) — the O(1) indicator core running bare-metal on a $5 Raspberry Pi Pico — the LED blinks on the EMA cross
+- [**wickra-exchange**](https://github.com/wickra-lib/wickra-exchange) — the connections
+  to ten exchanges; its events are what a record here contains.
+- [**wickra-xray**](https://github.com/wickra-lib/wickra-xray) — draws the footprint and
+  the liquidity of one symbol over a whole stretch of time.
+- [**wickra-impact**](https://github.com/wickra-lib/wickra-impact) — puts an order of
+  yours into a recorded book and tells what it would have cost.
 
-The screener's own guides live in [`docs/`](docs/) beside the code; its site,
-with the in-browser demo and the benchmark figures, is at
-[screener.wickra.org](https://screener.wickra.org). The indicator library's
-reference is at [docs.wickra.org](https://docs.wickra.org) and the org landing
-page at [wickra.org](https://wickra.org).
+The complete list is at [github.com/wickra-lib](https://github.com/wickra-lib).
 
 ## Contributing
 

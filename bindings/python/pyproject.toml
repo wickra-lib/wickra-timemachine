@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "wickra-timemachine"
-version = "0.2.3"
+version = "0.2.4"
 description = "Evolutionary strategy search over Wickra strategy specs — mutate and cross JSON specs, scored by the O(1) backtest engine."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
@@ -31,7 +31,7 @@ dependencies = []
 test = ["pytest>=7"]
 
 [project.urls]
-Homepage = "https://github.com/wickra-lib/wickra-timemachine"
+Homepage = "https://timemachine.wickra.org"
 Repository = "https://github.com/wickra-lib/wickra-timemachine"
 Issues = "https://github.com/wickra-lib/wickra-timemachine/issues"
 

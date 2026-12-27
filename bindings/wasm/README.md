@@ -11,35 +11,28 @@
 
 ---
 
-**Part of the [Wickra ecosystem](#ecosystem): — for WASM. `npm install wickra-timemachine-wasm` — pure WebAssembly, runs anywhere a modern JS engine does.**
+**Scrub the whole crypto market like a video — for WASM. `npm install wickra-timemachine-wasm` — pure WebAssembly, runs anywhere a modern JS engine does.**
 
-WebAssembly bindings for the Wickra Time Machine, compiled from Rust with
-[wasm-bindgen](https://wasm-bindgen.github.io/wasm-bindgen/). A `TimeMachine` is
-built from a spec JSON and driven by command JSONs over a JSON boundary, so a
-browser front-end runs against the exact same core as every other Wickra Time
-Machine binding.
+A video player for markets: the page loads one file with an hour of events, and from then
+on the slider needs no network. Every frame is computed in the tab.
 
 ## Install
 
 ```bash
-npm install wickra-timemachine-wasm
+npm install wickra-timemachine-wasm     # wasm-pack's bundler build, for Vite or webpack
 ```
 
 ### Building from this repository (contributors)
 
 ```bash
-wasm-pack build --target web      # for a browser bundler
+wasm-pack build --target web      # no bundler: the page awaits init() before anything else
 wasm-pack build --target nodejs   # for node:test / Node.js
 ```
-
-The output lands in `pkg/`.
 
 ## Quick start
 
 ```js
-import init, { TimeMachine } from "wickra-timemachine-wasm";
-
-await init();
+import { TimeMachine } from "wickra-timemachine-wasm";
 
 const feed = [
   { ts: 10, symbol: "BTC-USDT", feed: { kind: "market", type: "trade",
@@ -56,40 +49,28 @@ const snapshot = JSON.parse(tm.command(JSON.stringify({ cmd: "seek", ts: 20 })))
 console.log(snapshot.symbols["BTC-USDT"].last); // 110
 ```
 
-`command` mirrors `TimeMachine::command_json`: the commands are `load`, `seek`,
-`state_at`, `play` and `version`. An invalid spec throws; a command failure
-throws too.
+Put `seek` on the `input` event of a range slider and draw what comes back; `play` prepares
+several frames at once. Both throw if something is missing, and so does the constructor. The
+fields are in
+[SEEK.md](https://github.com/wickra-lib/wickra-timemachine/blob/main/docs/SEEK.md#commands).
+`tm.free()` lets go of the recording.
 
 ### Determinism
 
-The re-fold runs single-threaded here — no rayon thread pool in a browser
-sandbox — which is byte-identical to the native, parallel run. Seeking to a given
-timestamp produces the byte-identical snapshot here and in every other binding:
-the exact cross-language golden invariant.
+One symbol is folded after the other here, all of them at once on a server. A link to a
+moment shows both visitors the same market all the same.
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of wasm-bindgen, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-timemachine/blob/main/BENCHMARKS.md).
+In a browser it is not measured. On all cores of a PC a recording of 100 000 events takes
+about 16.5 ms per jump; `snapshot_interval` keeps the way back short
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-timemachine/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-timemachine>
-- **Docs** (guides, spec reference, cookbook): <https://timemachine.wickra.org>
-- **Runnable example:** [`examples/wasm/`](https://github.com/wickra-lib/wickra-timemachine/tree/main/examples/wasm)
-
-- The main project: <https://github.com/wickra-lib/wickra-timemachine>
-- Documentation: <https://wickra.org>
-
-Wickra Time Machine ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **WebAssembly API page:** <https://timemachine.wickra.org/api/wasm>
+- **A slider over two trades:** [`examples/wasm/scrub.html`](https://github.com/wickra-lib/wickra-timemachine/blob/main/examples/wasm/scrub.html)
+- **Choosing the interval:** [Cookbook.md](https://github.com/wickra-lib/wickra-timemachine/blob/main/docs/Cookbook.md#choose-a-snapshot_interval)
 
 ## Security
 

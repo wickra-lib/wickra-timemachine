@@ -6,12 +6,12 @@
 
   <groupId>org.wickra</groupId>
   <artifactId>wickra-timemachine</artifactId>
-  <version>0.2.3</version>
+  <version>0.2.4</version>
   <packaging>jar</packaging>
 
   <name>wickra-timemachine</name>
   <description>Reconstruct a recorded crypto market's microstructure state at any past moment for the JVM over the Wickra C ABI (FFM/Panama): a deterministic re-fold yields a byte-identical MarketSnapshot across every language binding.</description>
-  <url>https://github.com/wickra-lib/wickra-timemachine</url>
+  <url>https://timemachine.wickra.org</url>
 
   <licenses>
     <license>

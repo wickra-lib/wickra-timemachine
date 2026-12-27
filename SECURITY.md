@@ -1,19 +1,19 @@
 # Security Policy
 
-`wickra-timemachine` connects to live markets and, once explicitly enabled, can
-place authenticated orders through the Wickra exchange layer. In that mode it
-handles **secret key material** and **order flow**, so security is a first-class
-concern. Please read [THREAT_MODEL.md](THREAT_MODEL.md) for the asset inventory,
-trust boundaries and the split between the native and browser renderers.
+`wickra-timemachine` reads recorded market events and rebuilds the market as it stood
+at a given moment. It connects to no exchange, sends no orders and needs no key. What
+is left to attack is the parsing of a recording, a `TimelineSpec` or a command that
+somebody else wrote. [THREAT_MODEL.md](THREAT_MODEL.md) lists the assets and draws the
+trust boundary.
 
 ## Supported versions
 
-Security fixes land on `main` and ship in the next release. `0.2.3` is the
-first published release; no earlier version exists to support.
+Security fixes land on `main` and ship in the next release. `0.2.4` is the version we
+support; older ones get no fixes.
 
 | Version | Supported |
 |---------|-----------|
-| 0.2.3 (latest) | ✅ |
+| 0.2.4 (latest) | ✅ |
 
 ## Reporting a vulnerability
 
@@ -24,18 +24,26 @@ problems.** Report privately through either channel:
   (private advisory), or
 - email **support@wickra.org**.
 
-Include a description, affected version/commit, reproduction steps and impact.
-**Never include real API keys, secrets or signed request payloads** — redact them.
+Include a description, affected version/commit, reproduction steps and impact. If a
+recording is needed to reproduce it, a cut-down one is best.
 
-We aim to acknowledge within a few days, agree a disclosure timeline, and credit
+We acknowledge a report within 5 working days, agree a disclosure timeline, and credit
 reporters who wish to be named once a fix ships.
 
 ## Scope
 
-In scope: leakage of secret material (logs, errors, memory) on the native
-execution path, order-rounding/validation flaws that could mis-size or mis-route
-an order, and any path that would let the browser renderer obtain a secret key.
-Both renderers default to **read-only / paper** mode. Out of scope:
-vulnerabilities in third-party exchanges themselves, and any deployment that puts
-secret keys in a browser or other untrusted client (explicitly unsupported — see
-the threat model).
+In scope: memory-safety flaws in the C ABI, an event, spec or command that makes the
+library panic, and a snapshot that differs between two languages, or between seeking
+and playing, for the same recording. Out of scope: whether a recording is genuine, and
+the memory a very large one takes.
+
+## Verifying a download
+
+```bash
+gh attestation verify <file> --repo wickra-lib/wickra-timemachine
+```
+
+GitHub answers it for the crates, the wheels and sdist, the NuGet package, the jar and
+the C ABI archives. The other checks, for npm packages and the signed tag, and the
+rules our dependencies have to meet are described under
+[Releases and supply chain](https://docs.wickra.org/Releases-and-Supply-Chain).

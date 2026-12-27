@@ -1,11 +1,12 @@
 # Wickra Time Machine examples — R
 
-Runnable R examples for the [Wickra Time Machine R binding](../../bindings/r). The package compiles a thin
-`.Call` glue layer against the C ABI library, so build the library and install
-the package first (the CI examples job does exactly this):
+`seek.R` puts a recording into a command string and seeks in it, by means of the
+[R package](../../bindings/r). Installed from this checkout:
 
 ```bash
 cargo build -p wickra-timemachine-c --release
+export WKTIMEMACHINE_INC="$PWD/bindings/c/include" WKTIMEMACHINE_LIB="$PWD/target/release"
+export LD_LIBRARY_PATH="$WKTIMEMACHINE_LIB:$LD_LIBRARY_PATH"     # on Windows: PATH
 R CMD INSTALL bindings/r
 ```
 
@@ -19,4 +20,4 @@ Rscript examples/r/seek.R
 
 | Example | What it does |
 |---------|--------------|
-| `seek.R` | A runnable R example: load a small recorded feed and reconstruct the market snapshot at a past timestamp. |
+| `seek.R` | Looks for `"last":110` in the snapshot and prints `TRUE`. |
