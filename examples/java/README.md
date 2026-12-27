@@ -1,24 +1,23 @@
 # Wickra Time Machine examples — Java
 
-Runnable Java examples for the [Wickra Time Machine Java binding](../../bindings/java). The binding reaches the C ABI
-through the Foreign Function & Memory API (JDK 22+), so build the library once
-and point the JVM at it with `-Dnative.lib.dir`:
+This is a Maven project with the [Java binding](../../bindings/java) as its dependency.
+Install that locally, and build the engine, before the first run:
 
 ```bash
 cargo build -p wickra-timemachine-c --release
+mvn -f bindings/java/pom.xml -q install -DskipTests
 ```
 
 ## Run
 
-As the CI examples job runs it, from the repository root:
-
 ```bash
-mvn -f bindings/java/pom.xml -q install -DskipTests
-mvn -f examples/java/pom.xml -q compile exec:exec  -Dnative.lib.dir="$PWD/target/release"
+mvn -f examples/java/pom.xml -q compile exec:exec -Dnative.lib.dir="$PWD/target/release"
 ```
+
+The plugin forks a JVM for it, with native access switched on.
 
 ## The examples
 
 | Example | What it does |
 |---------|--------------|
-| `src/main/java/org/wickra/timemachine/examples/Seek.java` | A runnable example against this binding. |
+| `src/main/java/org/wickra/timemachine/examples/Seek.java` | Seeks to the second of two trades and confirms that its price, 110, is in the snapshot. |

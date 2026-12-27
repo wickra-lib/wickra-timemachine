@@ -11,85 +11,57 @@
 
 ---
 
-**Part of the [Wickra ecosystem](#ecosystem): — for Node.js. `npm install wickra-timemachine` — prebuilt native binary, no system dependencies.**
+**Scrub the whole crypto market like a video — for Node.js. `npm install wickra-timemachine` — prebuilt native binary, no system dependencies.**
 
-Node.js bindings for [`wickra-timemachine`](https://github.com/wickra-lib/wickra-timemachine),
-powered by Rust via [napi-rs](https://napi.rs/): evolve a population of Wickra
-strategy specs and get a **byte-identical search** — reproducible from its seed
-across every language binding.
+Append every WebSocket message to a file, and this package turns the file back into a
+market: the order book at 14:03:27, for all symbols, although nobody saved it then.
 
 ## Install
 
 ```bash
-npm install wickra-timemachine
+npm install wickra-timemachine     # Node.js 22 or newer; x64 and arm64 on Linux, macOS and Windows
 ```
-
-The native addon ships as a prebuilt binary per platform (Linux, macOS,
-Windows — x64 and arm64), selected automatically through optional
-dependencies. There is nothing to compile.
-
-Requires Node.js >= 22. The correct native binary is installed automatically as
-an optional dependency for your platform.
 
 ## Quick start
 
 ```js
 const { TimeMachine } = require("wickra-timemachine");
 
-const spec = {
-  seed: 1, population: 8, generations: 3,
-  mutation_rate: 0.2, crossover_rate: 0.6, fitness: "sharpe",
-  search_space: {
-    indicators: [{ name: "rsi", param_ranges: [{ min: 2, max: 30, step: 1 }] }],
-    rules: "single_threshold", max_conditions: 1,
-  },
-  elitism: 1, top: 5,
-};
+const symbol = { base: "BTC", quote: "USDT" };
+const trade = (ts, price, quantity, aggressor) => JSON.stringify({
+  ts, symbol: "BTC-USDT",
+  feed: { kind: "market", type: "trade", symbol, price, quantity, aggressor, timestamp: ts },
+});
+const feed = [trade(10, "100", "1", "Buy"), trade(20, "110", "2", "Sell")].join("\n");
 
-const darwin = new TimeMachine(JSON.stringify(spec));
-const data = {
-  BTCUSDT: [
-    { time: 1700000000, open: 100, high: 101, low: 99, close: 100.5, volume: 10 },
-  ],
-};
-const report = JSON.parse(darwin.command(JSON.stringify({ cmd: "evolve", data })));
-console.log(report.best);  // deterministic across runs and languages
+const tm = new TimeMachine("{}"); // the default spec
+tm.command(JSON.stringify({ cmd: "load", data: feed }));
+
+const snapshot = JSON.parse(tm.command(JSON.stringify({ cmd: "seek", ts: 15 })));
+console.log(snapshot.symbols["BTC-USDT"].last); // 100, the second trade is still to come
 ```
 
-`command` mirrors `TimeMachine::command_json`: the commands are `set_spec`, `evolve`,
-`best` and `version`. A `new TimeMachine("{}")` defers configuration to a later
-`set_spec`. An invalid spec throws; a command failure throws too.
+Prices and quantities are strings, as exchanges send them. `play` with `from`, `to` and
+`step` gives a series of snapshots:
+[SEEK.md](https://github.com/wickra-lib/wickra-timemachine/blob/main/docs/SEEK.md#commands).
+Whatever cannot be done throws, in the constructor as in `command`.
 
 ### Determinism
 
-The search's PRNG lives only in the Rust core; this binding forwards the command
-string verbatim, so a given seed produces the byte-identical report here and in
-every other binding — the exact cross-language golden invariant.
+`seek` to a moment twice and compare the strings: they are equal, also after a `seek`
+somewhere else in between. Tests of your own can therefore pin a whole market.
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of napi-rs, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-timemachine/blob/main/BENCHMARKS.md).
+100 000 events hold the event loop for about 16.5 ms, a million for 182. A recording of a
+whole day is a case for a worker thread
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-timemachine/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-timemachine>
-- **Docs** (guides, spec reference, cookbook): <https://timemachine.wickra.org>
 - **Node.js API page:** <https://timemachine.wickra.org/api/node>
-- **Runnable example:** [`examples/node/`](https://github.com/wickra-lib/wickra-timemachine/tree/main/examples/node)
-
-- The main project: <https://github.com/wickra-lib/wickra-timemachine>
-- Documentation: <https://wickra.org>
-
-Wickra Time Machine ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Example:** [`examples/node/seek.js`](https://github.com/wickra-lib/wickra-timemachine/blob/main/examples/node/seek.js)
+- **What to write into the file:** [DATASETS.md](https://github.com/wickra-lib/wickra-timemachine/blob/main/docs/DATASETS.md#feed)
 
 ## Security
 

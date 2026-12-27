@@ -11,45 +11,33 @@
 
 ---
 
-**Part of the [Wickra ecosystem](#ecosystem): — for C / C++. `cargo build -p wickra-timemachine-c --release` — a prebuilt shared/static library plus a generated `wickra_timemachine.h`, no system dependencies.**
+**Scrub the whole crypto market like a video — for C / C++. `cargo build -p wickra-timemachine-c --release` — a prebuilt shared/static library plus a generated `wickra_timemachine.h`, no system dependencies.**
 
-The C ABI hub for Wickra TimeMachine. It builds as a `cdylib` and a `staticlib` and
-exposes a tiny JSON-over-C surface that every C-capable language (C, C++, C#, Go,
-Java, R) links against. The whole evolutionary search lives in the Rust core;
-this layer only marshals JSON strings across the boundary, so a fixed seed yields
-the byte-identical search in every language.
+A replay for a native chart or a post-mortem tool: load what was recorded, move to the
+second in question, and read the book, the tape and the funding of every symbol.
 
 ## Install
 
-Grab the prebuilt header + library for your platform from the
-[GitHub releases](https://github.com/wickra-lib/wickra-timemachine/releases) — each archive
-has `wickra_timemachine.h`, the C++ wrapper where the binding ships one, and the shared/static
-library — or build from source:
-
 ```bash
-cargo build -p wickra-timemachine-c --release
-# -> target/release/libwickra_timemachine.{so,dylib} or wickra_timemachine.dll (+ import lib) + a staticlib
+# wickra-timemachine-c-<target>.tar.gz with header, shared and static library:
+#   https://github.com/wickra-lib/wickra-timemachine/releases
 ```
 
-Then compile against the header and link the library.
+The archives leave out
+[`wickra_timemachine.hpp`](https://github.com/wickra-lib/wickra-timemachine/blob/main/bindings/c/include/wickra_timemachine.hpp);
+it is a single file with a class for C++, to be copied from the repository.
 
 ### Building from this repository (contributors)
 
 ```bash
-cargo build -p wickra-timemachine-c --release
-```
-
-This produces `wickra_timemachine.{dll,so,dylib}` (and a static library) under
-`target/release/`. The header is committed at
-[`include/wickra_timemachine.h`](https://github.com/wickra-lib/wickra-timemachine/blob/main/bindings/c/include/wickra_timemachine.h) and regenerated with:
-
-```bash
+cargo build -p wickra-timemachine-c --release      # into target/release/
+# after a change to the ABI; CI rejects a header that was not regenerated
 cbindgen --config cbindgen.toml --crate wickra-timemachine-c --output include/wickra_timemachine.h
 ```
 
 ## Quick start
 
-[`examples/c/seek.c`](https://github.com/wickra-lib/wickra-timemachine/blob/main/examples/c/seek.c) is the runnable example the CI smoke job executes; in full:
+[`examples/c/seek.c`](https://github.com/wickra-lib/wickra-timemachine/blob/main/examples/c/seek.c) loads two trades and goes to the moment of the second:
 
 ```c
 /* A runnable C example: load a small recorded feed and reconstruct the market
@@ -137,47 +125,35 @@ int32_t       wickra_timemachine_command(WickraTimeMachine *handle, const char *
 const char   *wickra_timemachine_version(void);                /* static NUL string */
 ```
 
-- `wickra_timemachine_new` takes a spec JSON (`"{}"` defers configuration to a later
-  `set_spec` command); it returns `NULL` on a null / non-UTF-8 / invalid spec.
-- `wickra_timemachine_command` applies a command envelope (`{"cmd":"...", ...}` —
-  `set_spec`, `evolve`, `best`, `version`) and uses the classic two-call
-  length-out protocol: call with `out = NULL`, `cap = 0` to learn the response
-  length, then allocate `len + 1` and call again. A negative return is an
-  unusable argument (`-1` null, `-2` non-UTF-8) or a caught panic (`-3`); a
-  non-negative return is the response length. Domain errors come back **in-band**
-  as `{"ok":false,"error":...}` JSON.
-- `wickra_timemachine_version` returns a static version string (do not free).
+`"{}"` is the default spec. How large a snapshot gets depends on the number of symbols and
+the depth of the book, so ask first:
+
+```c
+int32_t len = wickra_timemachine_command(tm, cmd, NULL, 0);      /* seeks, and keeps the snapshot */
+char *snapshot = malloc((size_t)len + 1);                        /* + 1 for the NUL */
+wickra_timemachine_command(tm, cmd, snapshot, (size_t)len + 1);  /* fetches the kept one */
+/* len < 0: -1 a null pointer, -2 cmd is not UTF-8, -3 a panic was caught */
+```
+
+A recording that cannot be read, or a `seek` without `ts`, is answered with
+`{"ok":false,"error":...}`. The commands are `load`, `seek`, `play` and `version`:
+[SEEK.md](https://github.com/wickra-lib/wickra-timemachine/blob/main/docs/SEEK.md#commands).
 
 ### Determinism
 
-The search's PRNG lives only in the Rust core; this binding forwards the command
-string verbatim, so an `evolve` with a fixed seed produces the byte-identical
-report here and in every other Wickra TimeMachine binding.
+Go to a moment from the left, from the right or straight after loading, and the bytes of
+the snapshot are the same. `streaming_test.c` and `golden_test.c` hold the library to it.
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of the C ABI itself, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-timemachine/blob/main/BENCHMARKS.md).
+About six million events a second: 10 000 events in some 1.6 ms, 100 000 in 16.5
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-timemachine/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-timemachine>
-- **Docs** (guides, spec reference, cookbook): <https://timemachine.wickra.org>
 - **C and C++ API page:** <https://timemachine.wickra.org/api/c>
-- **Runnable example:** [`examples/c/`](https://github.com/wickra-lib/wickra-timemachine/tree/main/examples/c)
-
-- The main project: <https://github.com/wickra-lib/wickra-timemachine>
-- Documentation: <https://wickra.org>
-
-Wickra Time Machine ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Examples:** [`seek.c` and `seek.cpp`](https://github.com/wickra-lib/wickra-timemachine/tree/main/examples/c)
+- **What a snapshot contains:** [SNAPSHOTS.md](https://github.com/wickra-lib/wickra-timemachine/blob/main/docs/SNAPSHOTS.md)
 
 ## Security
 

@@ -11,21 +11,16 @@
 
 ---
 
-**Part of the [Wickra ecosystem](#ecosystem): — for Python. `pip install wickra-timemachine` — prebuilt wheels for Linux, macOS and Windows, nothing to compile.**
+**Scrub the whole crypto market like a video — for Python. `pip install wickra-timemachine` — prebuilt wheels for Linux, macOS and Windows, nothing to compile.**
 
-Python bindings for the Wickra Time Machine, built with PyO3 and maturin. A
-`TimeMachine` handle is driven over a JSON boundary, so seeking a recorded feed to
-a timestamp yields the byte-identical snapshot as every other Wickra Time Machine
-binding.
+What did the book of every symbol look like one second before the liquidations started? In
+a notebook that is one `seek`, and the seconds after it are a loop.
 
 ## Install
 
 ```bash
-pip install wickra-timemachine
+pip install wickra-timemachine     # CPython 3.9 or newer, no dependencies
 ```
-
-Pre-built wheels ship for Linux, macOS and Windows — there is nothing to
-compile and no C library to track down.
 
 ## Quick start
 
@@ -50,43 +45,25 @@ print(snapshot["symbols"]["BTC-USDT"]["last"])  # 110.0
 
 ### Surface
 
-- **`TimeMachine(spec_json)`** — construct a handle from a `TimelineSpec` JSON
-  (`"{}"` uses the default spec). Raises `ValueError` on an invalid spec.
-- **`TimeMachine.command(cmd_json)`** — apply a command envelope
-  (`{"cmd":"...", ...}`) and return the response JSON. Commands: `load`, `seek`,
-  `state_at`, `play`, `version`. Raises `RuntimeError` on a command failure.
-- **`TimeMachine.version()`** — the library version.
+For the loop take `play`, with `from`, `to` and `step`; it returns the list in one go
+([SEEK.md](https://github.com/wickra-lib/wickra-timemachine/blob/main/docs/SEEK.md#commands)).
+A spec that cannot be folded raises `ValueError`, a command that fails `RuntimeError`.
 
 ### Determinism
 
-The re-fold lives only in the Rust core; this binding forwards the command string
-verbatim, so seeking to a given timestamp produces the byte-identical snapshot
-here and in every other binding — the exact cross-language golden invariant.
+`play` and a loop of `seek` give equal snapshots, and so does running the cell again. The
+sorting is done by `load`, so the lines of the recording may be in any order.
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of PyO3, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-timemachine/blob/main/BENCHMARKS.md).
+Ten symbols of 1 000 events are rebuilt in about 1.6 ms, a hundred symbols of 10 000 in 182
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-timemachine/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-timemachine>
-- **Docs** (guides, spec reference, cookbook): <https://timemachine.wickra.org>
 - **Python API page:** <https://timemachine.wickra.org/api/python>
-- **Runnable example:** [`examples/python/`](https://github.com/wickra-lib/wickra-timemachine/tree/main/examples/python)
-
-- The main project: <https://github.com/wickra-lib/wickra-timemachine>
-- Documentation: <https://wickra.org>
-
-Wickra Time Machine ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Example:** [`examples/python/seek.py`](https://github.com/wickra-lib/wickra-timemachine/blob/main/examples/python/seek.py)
+- **Recipes:** [Cookbook.md](https://github.com/wickra-lib/wickra-timemachine/blob/main/docs/Cookbook.md)
 
 ## Security
 

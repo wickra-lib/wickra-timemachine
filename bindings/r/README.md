@@ -11,41 +11,29 @@
 
 ---
 
-**Part of the [Wickra ecosystem](#ecosystem): — for R. `install.packages("wickratimemachine", repos = "https://wickra-lib.r-universe.dev")` — over the C ABI via `.Call`, prebuilt library fetched on install.**
+**Scrub the whole crypto market like a video — for R. `install.packages("wickratimemachine", repos = "https://wickra-lib.r-universe.dev")` — over the C ABI via `.Call`, prebuilt library fetched on install.**
 
-R bindings for the Wickra Time Machine over its C ABI hub, via `.Call`. A time
-machine is built from a spec JSON and driven over a JSON boundary, so seeking to
-a timestamp reconstructs the byte-identical market snapshot as every other Wickra
-Time Machine binding.
+Sample a market on your own clock: from a stream of trades and book updates that arrive when
+they like, take the state of every symbol each minute, and have a regular series to model.
 
 ## Install
-
-From r-universe:
 
 ```r
 install.packages("wickratimemachine", repos = "https://wickra-lib.r-universe.dev")
 ```
 
-The package's `configure` downloads the prebuilt C ABI library for this exact
-version from the GitHub release and bundles it, so an ordinary install needs
-nothing but a C toolchain (Rtools on Windows) for the thin `.Call` glue layer. To
-build against a local checkout instead, point it at the header and library with
-the environment variables below.
+It works from R 4.1 on. A C compiler is used once during the installation, on Windows that of
+Rtools, and the replay engine is downloaded with it.
 
 ### Building from this repository (contributors)
 
-The C ABI header and shared library are provided out-of-tree through two
-environment variables (set by CI / the installer):
-
 ```bash
-export WKTIMEMACHINE_INC=/path/to/bindings/c/include   # the header dir
-export WKTIMEMACHINE_LIB=/path/to/target/release       # the library dir
+cargo build -p wickra-timemachine-c --release
+export WKTIMEMACHINE_INC="$PWD/bindings/c/include"   # together they replace the download
+export WKTIMEMACHINE_LIB="$PWD/target/release"
 R CMD INSTALL bindings/r
-Rscript bindings/r/tests/run_tests.R
+Rscript bindings/r/tests/run_tests.R     # that folder on LD_LIBRARY_PATH, DYLD_LIBRARY_PATH or PATH
 ```
-
-At run time the loader must find the shared library on `LD_LIBRARY_PATH`
-(Linux), `DYLD_LIBRARY_PATH` (macOS) or `PATH` (Windows).
 
 ## Quick start
 
@@ -73,44 +61,27 @@ cat(snapshot) # the market snapshot reconstructed at ts=20
 
 ### Surface
 
-- **`wktimemachine_new(spec_json)`** — build a time-machine handle from a spec
-  JSON (an external pointer; `"{}"` uses the default spec).
-- **`wktimemachine_command(tm, cmd_json)`** — apply a command envelope
-  (`{"cmd":"...", ...}`) and return the response JSON. Commands: `load`, `seek`,
-  `state_at`, `play`, `version`.
-- **`wktimemachine_version()`** — the library version.
+A recording from a file needs no escaping by hand:
+`jsonlite::toJSON(list(cmd = "load", data = paste(readLines(f), collapse = "\n")), auto_unbox = TRUE)`.
+For the regular series use `play`, described with the others in
+[SEEK.md](https://github.com/wickra-lib/wickra-timemachine/blob/main/docs/SEEK.md#commands).
+A bad spec is an R error, a bad command a string with `"ok":false`.
 
 ### Determinism
 
-The re-fold lives only in the Rust core; this binding forwards the command
-string verbatim, so seeking to a given timestamp produces the byte-identical
-snapshot here and in every other binding — the exact cross-language golden
-invariant.
+`play` over a range equals a `seek` to each of its steps. A series sampled today and one
+sampled from the same recording in a year have no digit that differs.
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of R's native `.Call` interface over the C ABI, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-timemachine/blob/main/BENCHMARKS.md).
+The core folds 5.5 to 6.1 million events a second, for ten symbols as for a hundred
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-timemachine/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-timemachine>
-- **Docs** (guides, spec reference, cookbook): <https://timemachine.wickra.org>
 - **R API page:** <https://timemachine.wickra.org/api/r>
-- **Runnable example:** [`examples/r/`](https://github.com/wickra-lib/wickra-timemachine/tree/main/examples/r)
-
-- The main project: <https://github.com/wickra-lib/wickra-timemachine>
-- Documentation: <https://wickra.org>
-
-Wickra Time Machine ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Example:** [`examples/r/seek.R`](https://github.com/wickra-lib/wickra-timemachine/blob/main/examples/r/seek.R)
+- **Fields of a snapshot:** [SNAPSHOTS.md](https://github.com/wickra-lib/wickra-timemachine/blob/main/docs/SNAPSHOTS.md#shape)
 
 ## Security
 

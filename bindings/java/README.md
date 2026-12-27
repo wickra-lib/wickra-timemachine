@@ -11,20 +11,15 @@
 
 ---
 
-**Part of the [Wickra ecosystem](#ecosystem): — for Java. `org.wickra:wickra-timemachine` — prebuilt native library inside the jar, no JNI, no system dependencies.**
+**Scrub the whole crypto market like a video — for Java. `org.wickra:wickra-timemachine` — prebuilt native library inside the jar, no JNI, no system dependencies.**
 
-JVM bindings for the Wickra Time Machine over its C ABI hub, using the Foreign
-Function & Memory API (FFM / Panama). A `TimeMachine` is built from a spec JSON
-and driven over a JSON boundary, so seeking to a timestamp reconstructs the
-byte-identical market snapshot as every other Wickra Time Machine binding.
+Best-execution reports need the market as it stood when the order arrived. Keep the feed,
+and this class gives you book, tape and funding for any timestamp in it.
 
 ## Requirements
 
-- JDK 22+ (the FFM API is stable since Java 22). Run with
-  `--enable-native-access=ALL-UNNAMED`.
-- The native C ABI library, built by `cargo build -p wickra-timemachine-c`.
-  The binding loads it from the directory named by the `native.lib.dir` system
-  property (the Maven build points it at the workspace `target/debug`).
+At least JDK 22. Add `--enable-native-access=ALL-UNNAMED` where you start your application;
+the replay runs in a native library.
 
 ## Install
 
@@ -44,8 +39,8 @@ Gradle:
 implementation("org.wickra:wickra-timemachine:0.2.3")
 ```
 
-The native library ships prebuilt per platform inside the jar and is
-extracted automatically on first use. There is nothing to compile.
+That library is part of the jar for every platform. To test a change to it, run
+`cargo build -p wickra-timemachine-c` and pass `-Dnative.lib.dir=target/debug`.
 
 ## Quick start
 
@@ -68,45 +63,27 @@ try (TimeMachine tm = new TimeMachine("{}")) {
 
 ### Surface
 
-- **`new TimeMachine(specJson)`** — build a time-machine handle (`"{}"` uses the
-  default spec). Throws `IllegalArgumentException` on an invalid spec.
-- **`command(cmdJson)`** — apply a command envelope (`{"cmd":"...", ...}`) and
-  return the response JSON. Commands: `load`, `seek`, `state_at`, `play`,
-  `version`.
-- **`TimeMachine.version()`** — the library version.
-- **`close()`** — free the native handle (try-with-resources recommended).
+The feed goes into `load` as a JSON string, therefore the escaped quotes above; a JSON
+library writes them for you. `play` returns a list of snapshots at equal steps, see
+[SEEK.md](https://github.com/wickra-lib/wickra-timemachine/blob/main/docs/SEEK.md#commands).
+Only a wrong spec throws, `IllegalArgumentException`; other mistakes come back beside
+`"ok":false`.
 
 ### Determinism
 
-The re-fold lives only in the Rust core; this binding forwards the command
-string verbatim, so seeking to a given timestamp produces the byte-identical
-snapshot here and in every other binding — the exact cross-language golden
-invariant.
+Nothing is interpolated and nothing is estimated. A report made again next year from the
+same recording is the same report.
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of the Java Foreign Function & Memory API over the C ABI, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-timemachine/blob/main/BENCHMARKS.md).
+About 16.5 ms in the core to rebuild ten symbols from 10 000 events each
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-timemachine/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-timemachine>
-- **Docs** (guides, spec reference, cookbook): <https://timemachine.wickra.org>
 - **Java API page:** <https://timemachine.wickra.org/api/java>
-- **Runnable example:** [`examples/java/`](https://github.com/wickra-lib/wickra-timemachine/tree/main/examples/java)
-
-- The main project: <https://github.com/wickra-lib/wickra-timemachine>
-- Documentation: <https://wickra.org>
-
-Wickra Time Machine ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Example:** [`Seek.java`](https://github.com/wickra-lib/wickra-timemachine/blob/main/examples/java/src/main/java/org/wickra/timemachine/examples/Seek.java)
+- **How exact a rebuilt moment is:** [DETERMINISM.md](https://github.com/wickra-lib/wickra-timemachine/blob/main/docs/DETERMINISM.md)
 
 ## Security
 

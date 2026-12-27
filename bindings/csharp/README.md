@@ -11,43 +11,39 @@
 
 ---
 
-**Part of the [Wickra ecosystem](#ecosystem): — for C#. `dotnet add package Wickra.TimeMachine` — prebuilt native library, no system dependencies.**
+**Scrub the whole crypto market like a video — for C#. `dotnet add package Wickra.TimeMachine` — prebuilt native library, no system dependencies.**
 
-.NET bindings for
-[`wickra-timemachine`](https://github.com/wickra-lib/wickra-timemachine) over the
-C ABI hub, via source-generated P/Invoke. Build a `TimeMachine` from a spec JSON,
-load a recorded feed, and seek to any instant — the same protocol the CLI and
-every other binding speak, returning the same bytes.
+When a customer asks why their order was filled at that price, your .NET support tool can
+show the book as it was at that second, rebuilt from the recording.
 
 ## Install
 
 ```bash
-dotnet add package Wickra.TimeMachine
+dotnet add package Wickra.TimeMachine     # .NET 8 or later
 ```
 
-The native library ships prebuilt per platform under `runtimes/<rid>/native/`,
-selected automatically. There is nothing to compile. Targets .NET 8 and later.
-
-Requires .NET 8+. The native library (`wickra_timemachine`) must be resolvable on
-the loader path — `PATH` on Windows, `LD_LIBRARY_PATH` on Linux,
-`DYLD_LIBRARY_PATH` on macOS — or beside the assembly, where the bundled
-resolver finds it.
+The rebuilding is done by native code that comes in the package. Working on this repository
+you build it with `cargo build -p wickra-timemachine-c --release`.
 
 ## Quick start
 
+`golden/data/mini/events.jsonl` in the repository is a recording to try it with:
+
 ```csharp
+using System.Text.Json;
 using Wickra.TimeMachine;
 
 const string spec = """
 {"book_depth":10,"tape_cap":64,
- "indicators":[{"name":"Rsi","params":[14]},
-               {"name":"Macd","params":[12,26,9]}],
+ "indicators":[{"name":"Sma","params":[3]}],
  "snapshot_interval":256}
 """;
+string feed = File.ReadAllText("events.jsonl"); // one record a line
 
 using var tm = new TimeMachine(spec);
-tm.Command("""{"cmd":"load","data":"<JSONL feed>"}""");
+tm.Command(JsonSerializer.Serialize(new { cmd = "load", data = feed }));
 string snapshot = tm.Command("""{"cmd":"seek","ts":1700000600}""");
+Console.WriteLine(snapshot); // AAA-USDT last at 100.3, bid 100.3, ask 100.6
 ```
 
 A seek is a deterministic re-fold, not an interpolation: seeking backwards costs
@@ -59,29 +55,20 @@ Indicator names resolve through the `wickra-backtest` registry, so anything the
 backtester can name works here with the same parameters. Names that read
 something beyond the bar — an order book, a funding tick, a reference series, the
 market cross-section — are refused with the feed they would have needed, because
-the re-fold hands the indicators the trade print alone.
+the re-fold hands the indicators the trade print alone. Such a spec makes the constructor
+throw `ArgumentException`; a command that fails returns `"ok":false`.
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of `[LibraryImport]` P/Invoke over the C ABI, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-timemachine/blob/main/BENCHMARKS.md).
+A slider over 100 symbols with 1 000 events each gets a new snapshot from the core in about
+16.5 ms, one frame at sixty a second
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-timemachine/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-timemachine>
-- **Docs** (guides, spec reference, cookbook): <https://timemachine.wickra.org>
 - **C# API page:** <https://timemachine.wickra.org/api/csharp>
-- **Runnable example:** [`examples/csharp/`](https://github.com/wickra-lib/wickra-timemachine/tree/main/examples/csharp)
-
-Wickra Time Machine ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Reading a snapshot with `JsonElement`:** [`Program.cs`](https://github.com/wickra-lib/wickra-timemachine/blob/main/examples/csharp/Seek/Program.cs)
+- **Indicators the re-fold can and cannot drive:** [INDICATORS.md](https://github.com/wickra-lib/wickra-timemachine/blob/main/docs/INDICATORS.md)
 
 ## Security
 
