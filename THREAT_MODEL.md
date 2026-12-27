@@ -1,64 +1,57 @@
 # Threat Model
 
-`wickra-timemachine` renders live market data and, once explicitly enabled, routes
-signed orders through the Wickra exchange layer. This document records what it
-protects, where the trust boundaries are, and the guarantees the code is held to.
-It is a living document — update it when the attack surface changes.
+`wickra-timemachine` replays recorded market events to a point in time and hands back
+the state it finds there. This document records what it protects, where the trust
+boundary is, and the guarantees the code is held to. It is a living document — update
+it when the attack surface changes.
+
+It connects to no exchange, places no orders and holds no keys. The feeds it reads use
+the event types of `wickra-exchange-core`; none of that crate's clients is part of it.
 
 ## Assets
 
-1. **Secret key material** — the API key/secret (and where applicable passphrase)
-   used by the `Live` execution path. Held **only** by the native renderer on a
-   trusted host; never by the browser renderer.
-2. **Order flow** — the requests that move capital, once real execution is
-   enabled. Corruption (wrong symbol, side, price or quantity) loses money even
-   without a key leak.
-3. **Account state** — balances, positions and open orders read back from the
-   exchange and shown in panels.
-4. **Layout / config** — non-sensitive, but user-controlled input parsed from
-   TOML/JSON and `localStorage`; it must be parsed defensively (see fuzz targets).
+1. **The reconstructed state.** A snapshot for the same recording and the same moment
+   must be the same bytes in every language. A silent difference is the failure that
+   matters most.
+2. **Availability of the host.** A hostile recording, spec or command must not crash
+   the program that embeds the library.
+3. **Memory across the C ABI.** No command may make the library read or write memory
+   it was not given.
 
-## Trust boundaries
+## Trust boundary
 
-- **The native (TUI) renderer runs on a trusted host** and may hold secret keys
-  for the `Live` source. This is the only place authenticated execution happens.
-- **The browser (Web) renderer is untrusted** and holds **no secrets**. It runs
-  the same core compiled to WebAssembly, but defaults to read-only market data
-  and **paper** trading (simulated fills, `localStorage` state). Real execution
-  from the browser requires a separate backend that holds the keys — see the
-  backend appendix in the architecture docs.
-- **Data sources are semi-trusted** — an exchange feed is reachable over TLS, but
-  its responses are untrusted input and are parsed defensively.
-- **The network is untrusted** — all live transport is TLS via the exchange layer.
+```
+   recording (JSONL or JSON) · TimelineSpec · command
+                     │
+        ┌────────────▼────────────┐   ← the boundary: `command_json`,
+        │ parse and validate      │      or the files the CLI reads
+        └────────────┬────────────┘
+                     │  typed events
+        ┌────────────▼────────────┐
+        │ the re-fold             │      safe Rust
+        └─────────────────────────┘
+```
+
+Everything above the line is untrusted. The six languages on the C ABI reach it
+through `bindings/c`, the only crate that dereferences foreign pointers. The program
+that calls the library is trusted, and so is whoever made the recording when it comes
+to the truth of what is in it: the library cannot know whether a trade took place.
 
 ## Guarantees the code is held to
 
-- **No secrets in the core or view-models.** `wickra-timemachine-core` produces view-models
-  (values, series, colours) only; it never embeds key material, and the WASM
-  binding compiles without any secret-bearing code path.
-- **Exact market arithmetic.** Price and quantity use `rust_decimal::Decimal`, not
-  `f64`, so panel values and any order rounding are exact and auditable.
-- **Deterministic state.** `AppState` folds events in O(1) with no recompute over
-  history; golden tests pin the produced frame byte-for-byte, cross-language, so a
-  refactor that corrupts state fails loudly.
-- **Defensive parsing.** Config, command JSON and feed events are fuzzed
-  (`config_parse`, `feed_event`, `state_fold`, `view_model`) with bounded inputs;
-  malformed input yields a typed error, never a panic across the C ABI.
-- **Read-only / paper by default.** Real execution is opt-in, testnet-first, and
-  wired with a dead-man's-switch + reconnect reconciliation inherited from the
-  exchange layer.
+- **Deterministic state.** Snapshots are built from sorted maps, golden files pin them
+  byte for byte across the languages, and a test holds seeking equal to playing.
+- **Validated specs.** `book_depth`, `tape_cap` and `snapshot_interval` must be above
+  zero, and every indicator must be one the registry knows, with valid parameters.
+- **Defensive parsing.** The spec, the commands, the event fold and seeking are fuzzed
+  (`spec_parse`, `command_json`, `event_fold`, `seek`); malformed input comes back as
+  an error.
+- **No unwinding into the caller.** The release profile is `panic = "abort"`: a panic
+  would end the process.
 
 ## Out of scope
 
-- Vulnerabilities in the exchanges themselves.
-- Any deployment that places secret keys in a browser or untrusted client — this
-  is explicitly unsupported.
-- Custody of funds and withdrawal flows (the execution path favours
-  withdrawal-disabled keys and does not implement withdrawals).
-
-## Operator guidance
-
-Run in paper mode while developing. For live execution use API keys scoped to
-trading only (withdrawals disabled), restrict them by IP where the exchange
-allows it, test against testnets before mainnet, and keep keys out of source
-control (`.env`, secret managers — never committed).
+- How large a recording is. It is loaded into memory, so whoever accepts recordings
+  from strangers has to bound their size.
+- Whether a recording is genuine or complete.
+- Vulnerabilities in the exchanges the events came from.
