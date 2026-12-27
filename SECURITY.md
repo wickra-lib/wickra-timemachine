@@ -27,7 +27,7 @@ problems.** Report privately through either channel:
 Include a description, affected version/commit, reproduction steps and impact. If a
 recording is needed to reproduce it, a cut-down one is best.
 
-We aim to acknowledge within a few days, agree a disclosure timeline, and credit
+We acknowledge a report within 5 working days, agree a disclosure timeline, and credit
 reporters who wish to be named once a fix ships.
 
 ## Scope
