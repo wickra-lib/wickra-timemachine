@@ -65,7 +65,7 @@ let snapshot = tm.seek(1_700_000_000)?;   // the whole market at that instant
 
 ## Status
 
-**0.2.3 — the current release.** Seeking and playing work in all ten languages and in the
+**0.2.4 — the current release.** Seeking and playing work in all ten languages and in the
 command line tool, `cargo install wickra-timemachine`. A web front-end to scrub with is a
 later phase.
 

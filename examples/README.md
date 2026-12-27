@@ -6,7 +6,7 @@ and says what the market looked like.
 ## What every example prints
 
 ```
-wickra-timemachine 0.2.3
+wickra-timemachine 0.2.4
 snapshot ts: 20
 symbols: 1
 SYM last: 110

@@ -29,14 +29,14 @@ Maven:
 <dependency>
   <groupId>org.wickra</groupId>
   <artifactId>wickra-timemachine</artifactId>
-  <version>0.2.3</version>
+  <version>0.2.4</version>
 </dependency>
 ```
 
 Gradle:
 
 ```kotlin
-implementation("org.wickra:wickra-timemachine:0.2.3")
+implementation("org.wickra:wickra-timemachine:0.2.4")
 ```
 
 That library is part of the jar for every platform. To test a change to it, run

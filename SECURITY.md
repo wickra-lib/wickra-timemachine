@@ -8,12 +8,12 @@ trust boundary.
 
 ## Supported versions
 
-Security fixes land on `main` and ship in the next release. `0.2.3` is the version we
+Security fixes land on `main` and ship in the next release. `0.2.4` is the version we
 support; older ones get no fixes.
 
 | Version | Supported |
 |---------|-----------|
-| 0.2.3 (latest) | ✅ |
+| 0.2.4 (latest) | ✅ |
 
 ## Reporting a vulnerability
 
