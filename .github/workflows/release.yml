@@ -935,7 +935,7 @@ jobs:
           fail_on_unmatched_files: false
           draft: true
           body: |
-            wickra-timemachine ${{ github.ref_name }} — an evolutionary strategy search over Wickra strategy specs: a seeded JSON EvolveSpec drives a genetic search (a SplitMix64 PRNG in the Rust core, typed genome crossover and mutation, backtest fitness by Sharpe / PnL / Calmar) whose EvolveReport is replayable byte-for-byte from the seed alone. Native Rust, Python, Node.js, WASM plus a C ABI hub for C, C++, C#, Go, Java, R — every binding produces the byte-identical search. Backtest results are not investment advice; for research and demos only.
+            wickra-timemachine ${{ github.ref_name }} — rewind a recorded crypto market to any past moment: it replays the recorded events up to a timestamp and returns the order book, the trades and the funding of every symbol as they stood then, with nothing interpolated. Native Rust, Python, Node.js, WASM plus a C ABI hub for C, C++, C#, Go, Java, R — every binding returns the byte-identical snapshot.
 
             ### Install
 
